@@ -4,6 +4,8 @@ A lightweight, **linear-first idempotent macro-flow** plugin for long AI coding 
 
 `quest` stores repeatable workflows as single-file declarative YAML templates (`quests/*.yaml`), validates them statically (`scripts/verify_quest.py`), tracks each execution as a numbered run instance (`.quest-runs/YYYY-MM-DD_Q###_<slug>/`), and closes the feedback loop with evidence-based retrospectives (`/quest-retro`).
 
+> **Quick Step-by-Step Guide:** [English (`docs/USAGE.md`)](docs/USAGE.md) | [ภาษาไทย (`docs/USAGE.th.md`)](docs/USAGE.th.md)
+
 ## Ecosystem Fit
 
 | Plugin | ID Prefix | Role | Storage |
@@ -40,6 +42,9 @@ quest/
 ├── install.sh
 ├── requirements.txt
 ├── .gitignore
+├── docs/
+│   ├── USAGE.md
+│   └── USAGE.th.md
 ├── skills/
 │   ├── quest-new/SKILL.md
 │   ├── quest-verify/SKILL.md
