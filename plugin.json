@@ -1,0 +1,14 @@
+{
+  "name": "quest",
+  "displayName": "quest",
+  "version": "0.1.0",
+  "description": "Idempotent, linear-first YAML macro flows for long AI coding tasks (/quest-new, /quest-verify, /quest-run, /quest-log, /quest-retro). Keeps quest templates in quests/ and run traces (Q###) in .quest-runs/.",
+  "repository": "https://github.com/roticagas/quest",
+  "suggestedPrompts": [
+    "/quest-new Create a feature-delivery quest with lv1-lv3 gates",
+    "/quest-verify Validate quests/feature-delivery.yaml and render Mermaid",
+    "/quest-run Run feature-delivery at lv2",
+    "/quest-log Show active, held, and recent quest runs",
+    "/quest-retro Review recent Q### traces for flow gaps"
+  ]
+}

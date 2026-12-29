@@ -1,0 +1,109 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/roticagas/quest/schema/quest.schema.json",
+  "title": "Quest Macro-Flow Definition",
+  "description": "Schema for linear-first, idempotent YAML macro flows in quests/*.yaml.",
+  "type": "object",
+  "required": ["name", "version", "defaults", "state", "steps"],
+  "additionalProperties": false,
+  "properties": {
+    "name": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_-]*$",
+      "description": "Slug-safe quest template name."
+    },
+    "version": {
+      "type": "integer",
+      "minimum": 1,
+      "description": "Monotonically increasing template version (bumped on /quest-retro patches)."
+    },
+    "levels": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "pattern": "^[a-z][a-z0-9_-]*$"
+      },
+      "description": "Ordered intensity scale from low to high (e.g. [lv1, lv2, lv3])."
+    },
+    "defaults": {
+      "type": "object",
+      "properties": {
+        "on_else": { "type": "string", "enum": ["HOLD"] },
+        "on_max_visits": { "type": "string", "enum": ["HOLD"] },
+        "on_blocked": { "type": "string", "enum": ["HOLD"] },
+        "max_visits": { "type": "integer", "minimum": 1 }
+      },
+      "additionalProperties": false
+    },
+    "state": {
+      "type": "object",
+      "description": "Initial default state fields for run instances."
+    },
+    "steps": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["id", "do"],
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_-]*$",
+            "description": "Unique slug-safe step identifier."
+          },
+          "min_level": {
+            "type": "string",
+            "description": "Minimum level from top-level `levels` required to execute this step."
+          },
+          "max_visits": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "Maximum executions of this step before triggering on_max_visits (HOLD)."
+          },
+          "when": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Precondition evaluated before running; step auto-skips if already satisfied."
+          },
+          "do": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Outcome-based instruction for what this step must achieve."
+          },
+          "back": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": ["when", "goto"],
+              "additionalProperties": false,
+              "properties": {
+                "when": {
+                  "type": "string",
+                  "minLength": 1,
+                  "description": "Condition under which execution backtracks to `goto`."
+                },
+                "goto": {
+                  "type": "string",
+                  "pattern": "^[a-z][a-z0-9_-]*$",
+                  "description": "Target step id to backtrack to."
+                },
+                "reset": {
+                  "type": "array",
+                  "items": { "type": "string" },
+                  "description": "State keys to reset back to their initial values so the target step does not auto-skip."
+                },
+                "set": {
+                  "type": "object",
+                  "description": "State keys to set (e.g. dirty_reason) so the target step's `when` evaluates true."
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

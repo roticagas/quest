@@ -1,0 +1,50 @@
+name: bugfix
+version: 1
+# changelog:
+#   v1: Initial template
+
+levels: [lv1, lv2]                 # lv1 = quick fix + test, lv2 = adds review
+
+defaults:
+  on_else: HOLD                    # Outcome matches no rule -> pause at current_step
+  on_max_visits: HOLD              # Exceeds max_visits -> pause at current_step
+  on_blocked: HOLD                 # External blocker / needs human decision -> pause
+  max_visits: 3                    # Default loop cap; steps may override (e.g. 2)
+
+state:
+  level: lv1                       # Overridable at /quest-run time
+  repro_confirmed: false
+  dirty_reason: null               # Set by `back:` to prevent auto-skipping fix
+  verified: {}                     # Per-step passed SHA, e.g. { unit_test: a1b2c3d }
+
+steps:
+  - id: reproduce
+    when: "!state.repro_confirmed"
+    do: "Reproduce the bug with a failing test or minimal repro command and identify root cause. Record repro evidence in trace.md and set state.repro_confirmed = true."
+
+  - id: fix
+    when: "Fix is not yet committed OR state.dirty_reason is non-empty"
+    do: "Apply the minimal surgical fix for the root cause (or state.dirty_reason) while keeping the repro test passing. Commit atomically, then clear dirty_reason. Park unrelated cleanup ideas under ## Parked."
+    back:
+      - when: "Root cause hypothesis was wrong and bug still behaves differently"
+        goto: reproduce
+        reset: [repro_confirmed]
+
+  - id: unit_test
+    max_visits: 2
+    when: "state.verified.unit_test != current_git_sha"
+    do: "Run the repro test and relevant test suite. Record state.verified.unit_test ONLY after passing."
+    back:
+      - when: "Tests fail or regression detected"
+        goto: fix
+        set: { dirty_reason: "<failing test summary>" }
+
+  - id: review
+    min_level: lv2
+    max_visits: 2
+    when: "state.verified.review != current_git_sha"
+    do: "Run dotc Mid Lane review (or read-only diff review) on the fix diff. Record state.verified.review ONLY when blockers == 0."
+    back:
+      - when: "Blocker found that can be fixed in code"
+        goto: fix
+        set: { dirty_reason: "<blocker summary>" }

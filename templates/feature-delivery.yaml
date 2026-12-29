@@ -1,0 +1,77 @@
+name: feature-delivery
+version: 1
+# changelog:
+#   v1: Initial template
+
+levels: [lv1, lv2, lv3]            # Ordered scale: low -> high
+
+defaults:
+  on_else: HOLD                    # Outcome matches no rule -> pause at current_step
+  on_max_visits: HOLD              # Exceeds max_visits -> pause at current_step
+  on_blocked: HOLD                 # External blocker / needs human decision -> pause
+  max_visits: 3                    # Default loop cap; steps may override (e.g. 2)
+
+state:
+  level: lv2                       # Overridable at /quest-run time
+  spec_approved: false
+  plan_approved: false
+  dirty_reason: null               # Set by `back:` to prevent auto-skipping build
+  verified: {}                     # Per-step passed SHA, e.g. { unit_test: a1b2c3d }
+
+steps:
+  - id: align
+    when: "!state.spec_approved"
+    do: "Clarify scope and contracts (use repo AGENTS.md/PRODUCT.md/SECURITY.md and dotc Top Lane if non-trivial). Wait for user confirmation."
+
+  - id: plan
+    min_level: lv2
+    when: "!state.plan_approved"
+    do: "Break confirmed spec into concise, verifiable tasks and wait for user approval once."
+    back:
+      - when: "Planning exposes missing or conflicting requirements in the spec"
+        goto: align
+        reset: [spec_approved]
+
+  - id: build
+    when: "Tasks remain unchecked OR state.dirty_reason is non-empty"
+    do: "Complete remaining tasks or fix state.dirty_reason (TDD for logic/bugfix, verify command for config/docs). Commit atomically per task, then clear dirty_reason. Park unrelated emergent ideas under ## Parked in trace.md instead of expanding scope."
+    back:
+      - when: "Real code/API contradicts the spec"
+        goto: align
+        reset: [spec_approved, plan_approved]
+
+  - id: unit_test
+    max_visits: 2
+    when: "state.verified.unit_test != current_git_sha"
+    do: "Run repo verification tests for changed modules. Record state.verified.unit_test ONLY after passing."
+    back:
+      - when: "Tests fail due to code issues"
+        goto: build
+        set: { dirty_reason: "<failing test summary>" }
+
+  - id: review
+    min_level: lv2
+    max_visits: 2
+    when: "state.verified.review != current_git_sha"
+    do: "Run dotc Mid Lane review (or read-only diff review if dotc is unavailable) against spec/principles. Record state.verified.review ONLY when blockers == 0."
+    back:
+      - when: "Blocker found that can be fixed in code"
+        goto: build
+        set: { dirty_reason: "<blocker summary>" }
+
+  - id: security_scan
+    min_level: lv3
+    when: "state.verified.security_scan != current_git_sha"
+    do: "Run docker build + sonar + trivy per repo commands; save raw logs in evidence/. Record state.verified.security_scan ONLY after passing."
+    back:
+      - when: "Build failure or actionable high/critical vulnerability fixable in code"
+        goto: build
+        set: { dirty_reason: "<scan issue summary>" }
+
+  - id: sync_docs
+    when: "Public API, env vars, config, or runbooks changed and living docs are stale"
+    do: "Update living docs via dotc Bot Lane (or surgical edit). Leave one-off notes in commit message."
+    back:
+      - when: "Doc sync uncovers code/spec mismatch"
+        goto: build
+        set: { dirty_reason: "<mismatch summary>" }
