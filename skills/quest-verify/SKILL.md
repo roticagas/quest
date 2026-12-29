@@ -1,7 +1,7 @@
 ---
 name: quest-verify
 description: >-
-  Statically validate one or all quest YAML files in quests/ using verify_quest.py and
+  Statically validate one or all quest YAML files in .quest/ using verify_quest.py and
   render their Mermaid flowcharts. Use only when the user invokes /quest-verify or
   explicitly asks to validate quest definitions.
 disable-model-invocation: true
@@ -9,7 +9,7 @@ disable-model-invocation: true
 
 # quest-verify
 
-Run static graph validation on `quests/*.yaml` and render Mermaid diagrams for visual inspection.
+Run static graph validation on `.quest/*.yaml` and render Mermaid diagrams for visual inspection.
 
 ## Rules
 
@@ -19,8 +19,8 @@ Run static graph validation on `quests/*.yaml` and render Mermaid diagrams for v
 ## Steps
 
 1. **Select targets:**
-   - If the user passed a specific quest name or path (e.g., `feature-delivery` or `quests/feature-delivery.yaml`), target that file.
-   - Otherwise, target the `quests/` directory (all `*.yaml` / `*.yml` files).
+   - If the user passed a specific quest name or path (e.g., `feature-delivery` or `.quest/feature-delivery.yaml`), target that file.
+   - Otherwise, target the `.quest/` directory (all `*.yaml` / `*.yml` files).
 2. **Run validator:**
    ```bash
    python3 ../../scripts/verify_quest.py <target> --mermaid

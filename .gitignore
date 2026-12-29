@@ -1,5 +1,5 @@
-# Quest runtime instances (ephemeral per-run state, traces, and raw evidence)
-.quest-runs/
+# Quest local workspace (templates & ephemeral per-run state, traces, and raw evidence)
+.quest/
 
 # Python
 __pycache__/

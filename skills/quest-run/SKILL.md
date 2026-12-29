@@ -1,7 +1,7 @@
 ---
 name: quest-run
 description: >-
-  Start, resume, or step through a Q### run instance of a quests/<name>.yaml macro flow
+  Start, resume, or step through a Q### run instance of a .quest/<name>.yaml macro flow
   using an idempotent reconciliation loop, atomic commits, HOLD checkpoints, and trace.md
   logging. Use only when the user invokes /quest-run or explicitly asks to run/resume a quest.
 disable-model-invocation: true
@@ -9,7 +9,7 @@ disable-model-invocation: true
 
 # quest-run
 
-Execute a quest macro flow (`quests/<name>.yaml`) as a tracked run instance in `.quest-runs/YYYY-MM-DD_Q###_<slug>/`.
+Execute a quest macro flow (`.quest/<name>.yaml`) as a tracked run instance in `.quest/runs/YYYY-MM-DD_Q###_<slug>/`.
 
 ## Modes
 
@@ -19,8 +19,8 @@ Execute a quest macro flow (`quests/<name>.yaml`) as a tracked run instance in `
 
 ## Non-Negotiable Guardrails
 
-1. **Pre-flight validation:** Always run `verify_quest.py` on the target `quests/<name>.yaml` before executing. Abort if validation fails.
-2. **Never auto-edit templates or skills during a run:** Never modify `quests/*.yaml` or any `SKILL.md` while running a quest. Record observations in `trace.md` for `/quest-retro`.
+1. **Pre-flight validation:** Always run `verify_quest.py` on the target `.quest/<name>.yaml` before executing. Abort if validation fails.
+2. **Never auto-edit templates or skills during a run:** Never modify `.quest/*.yaml` or any `SKILL.md` while running a quest. Record observations in `trace.md` for `/quest-retro`.
 3. **Reconcile reality first:** On `resume` or `next`, compare `state.yaml` against `git status`, `git log -n 5`, and disk files. If a `START` line in `trace.md` has no closing `DONE`/`BACK`/`HOLD`, flag the prior interruption. Always trust disk/git reality over stale flags.
 4. **Dirty-tree guard:** Before entering a code-editing step (e.g., `build`, `fix`), check `git status`. If uncommitted changes exist, **stop and ask** whether to continue from them or revert — never discard or overwrite silently.
 5. **Write-After-Verify:** Only update `state.verified.<step>` (to the current `git rev-parse --short HEAD`) or `*_approved` flags **after** the check/approval truly passes.
@@ -34,14 +34,14 @@ Execute a quest macro flow (`quests/<name>.yaml`) as a tracked run instance in `
 ## Run Directory Layout
 
 ```text
-.quest-runs/YYYY-MM-DD_Q###_<slug>/
+.quest/runs/YYYY-MM-DD_Q###_<slug>/
 ├── state.yaml       # Instance state only (never copies `steps:`)
 ├── trace.md         # Append-only timeline + ## TRIED + ## Parked
 └── evidence/        # Raw command logs (test, sonar, trivy, etc.)
 ```
 
-- Allocate `Q###` sequentially (`Q001`, `Q002`, ...) greater than the maximum `Q###` found in `.quest-runs/`. Never reuse IDs.
-- Ensure `.quest-runs/` is in `.gitignore` (warn the user if not).
+- Allocate `Q###` sequentially (`Q001`, `Q002`, ...) greater than the maximum `Q###` found in `.quest/runs/`. Never reuse IDs.
+- Ensure `.quest/` (or `.quest/runs/`) is in `.gitignore` (warn the user if not).
 
 ## Execution Loop
 

@@ -18,17 +18,17 @@
 python3 -m pip install -r requirements.txt
 ```
 
-> อย่าลืมเพิ่ม `.quest-runs/` ลงใน `.gitignore` ของโปรเจกต์เป้าหมาย
+> อย่าลืมเพิ่ม `.quest/` ลงใน `.gitignore` ของโปรเจกต์เป้าหมาย (หรือใส่ `.quest/runs/` หากต้องการ commit `.quest/*.yaml`)
 
 ## 2. สร้าง Workflow Template (`/quest-new`)
 
-พิมพ์บอก AI เป็นภาษาคนเพื่อสร้างไฟล์ `quests/<name>.yaml` (ระบบจะ validate และวาด Mermaid flowchart ให้ดูอัตโนมัติ):
+AI จะช่วยถาม-ตอบสั้น ๆ (พร้อมค่าแนะนำให้เลือก/ปรับได้เร็ว) เพื่อออกแบบ flow ตั้งแต่ขั้นตอนหลัก, จุดรอคนอนุมัติ (`HOLD`), ระดับความเข้มข้น (`lv1`–`lv3`), และลูปย้อนกลับ (`back:`) ก่อนสร้าง `.quest/<name>.yaml` พร้อม validate และวาด Mermaid flowchart ให้ดูอัตโนมัติ:
 
 ```text
-/quest-new feature-delivery ช่วยสร้าง flow สำหรับทำฟีเจอร์ใหม่แบบ lv1-lv3
+/quest-new feature-delivery
 ```
 
-*(หรือคัดลอกไฟล์เริ่มต้นจาก `templates/feature-delivery.yaml` หรือ `templates/bugfix.yaml` มาวางใน `quests/`)*
+*(ถ้าพิมพ์รายละเอียดมาครบแล้ว หรือบอกให้ร่างเลย AI จะข้ามช่วงถาม-ตอบและสร้างไฟล์ให้ทันที หรือคัดลอกไฟล์เริ่มต้นจาก `templates/feature-delivery.yaml` / `templates/bugfix.yaml` มาวางใน `.quest/` ก็ได้)*
 
 ## 3. ตรวจสอบ Template (`/quest-verify`) *(ใช้เมื่อแก้ไฟล์ YAML เอง)*
 
@@ -41,7 +41,7 @@ python3 -m pip install -r requirements.txt
 
 ## 4. เริ่มรันงาน (`/quest-run`)
 
-ระบบจะสร้างรหัสงานเรียงลำดับ (`Q001`, `Q002`, ...) และเก็บ state/log ไว้ใน `.quest-runs/YYYY-MM-DD_Q###_<slug>/`:
+ระบบจะสร้างรหัสงานเรียงลำดับ (`Q001`, `Q002`, ...) และเก็บ state/log ไว้ใน `.quest/runs/YYYY-MM-DD_Q###_<slug>/`:
 
 - **เริ่มงานใหม่:**
   ```text
@@ -71,7 +71,7 @@ python3 -m pip install -r requirements.txt
 
 ## 6. ถอดบทเรียนและปรับปรุง Flow (`/quest-retro`)
 
-เมื่อจบงาน (หรือทำไปหลายรอบ) ให้ AI วิเคราะห์ `trace.md` แล้วเสนอแก้ `quests/*.yaml`, `AGENTS.md`, หรือ skills (ระบบจะรอให้คุณอนุมัติก่อนแก้ไขเสมอ):
+เมื่อจบงาน (หรือทำไปหลายรอบ) ให้ AI วิเคราะห์ `trace.md` แล้วเสนอแก้ `.quest/*.yaml`, `AGENTS.md`, หรือ skills (ระบบจะรอให้คุณอนุมัติก่อนแก้ไขเสมอ):
 
 ```text
 /quest-retro Q001

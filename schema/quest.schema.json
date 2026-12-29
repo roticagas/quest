@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://github.com/roticagas/quest/schema/quest.schema.json",
   "title": "Quest Macro-Flow Definition",
-  "description": "Schema for linear-first, idempotent YAML macro flows in quests/*.yaml.",
+  "description": "Schema for linear-first, idempotent YAML macro flows in .quest/*.yaml.",
   "type": "object",
   "required": ["name", "version", "defaults", "state", "steps"],
   "additionalProperties": false,

@@ -2,7 +2,7 @@
 
 A lightweight, **linear-first idempotent macro-flow** plugin for long AI coding tasks.
 
-`quest` stores repeatable workflows as single-file declarative YAML templates (`quests/*.yaml`), validates them statically (`scripts/verify_quest.py`), tracks each execution as a numbered run instance (`.quest-runs/YYYY-MM-DD_Q###_<slug>/`), and closes the feedback loop with evidence-based retrospectives (`/quest-retro`).
+`quest` stores repeatable workflows as single-file declarative YAML templates (`.quest/*.yaml`), validates them statically (`scripts/verify_quest.py`), tracks each execution as a numbered run instance (`.quest/runs/YYYY-MM-DD_Q###_<slug>/`), and closes the feedback loop with evidence-based retrospectives (`/quest-retro`).
 
 > **Quick Step-by-Step Guide:** [English (`docs/USAGE.md`)](docs/USAGE.md) | [ภาษาไทย (`docs/USAGE.th.md`)](docs/USAGE.th.md)
 
@@ -12,7 +12,7 @@ A lightweight, **linear-first idempotent macro-flow** plugin for long AI coding 
 | :--- | :--- | :--- | :--- |
 | **`inn`** | `R###` | Discussions, ideas, open decisions | `~/.inn/` |
 | **`defense-of-the-code`** | — | Judgment Layer (`Top` / `Mid` / `Bot`) | `.dotc/` (optional) |
-| **`quest`** | `Q###` | Repeatable macro flows, run traces, retro | `quests/*.yaml` + `.quest-runs/` |
+| **`quest`** | `Q###` | Repeatable macro flows, run traces, retro | `.quest/*.yaml` + `.quest/runs/` |
 
 ## Design Principles
 
@@ -21,17 +21,17 @@ A lightweight, **linear-first idempotent macro-flow** plugin for long AI coding 
 - **Write-After-Verify:** `state.verified.<step>` stores the passing `git` SHA per step, so upgrading `lv1 → lv3` on the same commit runs only the missing gates.
 - **Default `HOLD` everywhere:** Declared once under `defaults:`; `HOLD` pauses *at* `current_step` with a snapshot and Decision Card rather than losing context in a separate node.
 - **Explicit & zero-interference:** All 5 skills set `disable-model-invocation: true` (no hooks, no always-on rules).
-- **Human-approved retro:** `/quest-run` never mutates `quests/*.yaml` or skills; `/quest-retro` proposes evidence-backed patches citing `Q###` and waits for approval.
+- **Human-approved retro:** `/quest-run` never mutates `.quest/*.yaml` or skills; `/quest-retro` proposes evidence-backed patches citing `Q###` and waits for approval.
 
 ## Commands
 
 | Command | Role |
 | :--- | :--- |
-| **`/quest-new`** | Draft or edit `quests/<name>.yaml` from plain language, validate, and render Mermaid |
-| **`/quest-verify`** | Statically validate one or all `quests/*.yaml` files and render Mermaid diagrams |
+| **`/quest-new`** | Interactively draft or edit `.quest/<name>.yaml` via guided Q&A, validate, and render Mermaid |
+| **`/quest-verify`** | Statically validate one or all `.quest/*.yaml` files and render Mermaid diagrams |
 | **`/quest-run`** | `start`, `resume`, or `next` a `Q###` run with dirty-tree guard, `HOLD`, and live `Run Path` |
-| **`/quest-log`** | List `.quest-runs/` (`hold` / `running` / `done`) or inspect a `Q###` summary, `TRIED`, and `Parked` |
-| **`/quest-retro`** | Analyze `Q###` traces (ROI-filtered) and propose patches to `quests/*.yaml`, `AGENTS.md`, or skills |
+| **`/quest-log`** | List `.quest/runs/` (`hold` / `running` / `done`) or inspect a `Q###` summary, `TRIED`, and `Parked` |
+| **`/quest-retro`** | Analyze `Q###` traces (ROI-filtered) and propose patches to `.quest/*.yaml`, `AGENTS.md`, or skills |
 
 ## Repository Structure
 

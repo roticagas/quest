@@ -18,21 +18,21 @@
 python3 -m pip install -r requirements.txt
 ```
 
-> Make sure `.quest-runs/` is listed in your target repository's `.gitignore`.
+> Make sure `.quest/` is listed in your target repository's `.gitignore` (or `.quest/runs/` if you prefer to commit `.quest/*.yaml`).
 
 ## 2. Create a Workflow Template (`/quest-new`)
 
-Describe your workflow in plain language to generate `quests/<name>.yaml` (auto-validated with a Mermaid diagram):
+Run `/quest-new` to design `.quest/<name>.yaml` through a short guided Q&A (with recommended defaults for stages, human approval checkpoints, rigor levels `lv1`–`lv3`, and `back:` loops), then auto-validate and render its Mermaid diagram:
 
 ```text
-/quest-new feature-delivery Create a lv1-lv3 feature delivery flow
+/quest-new feature-delivery
 ```
 
-*(Alternatively, copy a starter template from `templates/feature-delivery.yaml` or `templates/bugfix.yaml` into `quests/`.)*
+*(If you already give full requirements or ask to skip questions, it drafts directly. You can also copy a starter template from `templates/feature-delivery.yaml` or `templates/bugfix.yaml` into `.quest/`.)*
 
 ## 3. Validate Templates (`/quest-verify`) *(Optional — if edited manually)*
 
-Statically check one or all `quests/*.yaml` files and render Mermaid flowcharts (read-only):
+Statically check one or all `.quest/*.yaml` files and render Mermaid flowcharts (read-only):
 
 ```text
 /quest-verify
@@ -41,7 +41,7 @@ Statically check one or all `quests/*.yaml` files and render Mermaid flowcharts 
 
 ## 4. Run a Quest (`/quest-run`)
 
-Creates a sequential run instance (`Q001`, `Q002`, ...) tracked under `.quest-runs/YYYY-MM-DD_Q###_<slug>/`:
+Creates a sequential run instance (`Q001`, `Q002`, ...) tracked under `.quest/runs/YYYY-MM-DD_Q###_<slug>/`:
 
 - **Start a new run:**
   ```text
@@ -71,7 +71,7 @@ Creates a sequential run instance (`Q001`, `Q002`, ...) tracked under `.quest-ru
 
 ## 6. Run a Retrospective (`/quest-retro`)
 
-Analyze run traces to surface recurring bottlenecks and propose evidence-backed patches to `quests/*.yaml`, `AGENTS.md`, or skills (always waits for your explicit approval):
+Analyze run traces to surface recurring bottlenecks and propose evidence-backed patches to `.quest/*.yaml`, `AGENTS.md`, or skills (always waits for your explicit approval):
 
 ```text
 /quest-retro Q001
