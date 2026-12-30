@@ -46,8 +46,8 @@ Execute a quest macro flow (`.quest/<name>.yaml`) as a tracked run instance in `
 ## Execution Loop
 
 1. **Initialize or load `state.yaml` and `trace.md`.**
-   - On `start`: copy initial `state:` from the quest template, apply any CLI level override, set `run_id`, `feature`, `quest`, `quest_version`, `branch`, `status: running`, `current_step`, `hold_reason: null`, `visits: {}`.
-   - On `resume` / `next`: if the user provided a decision resolving a `HOLD`, log it in `trace.md` and clear `hold_reason` + set `status: running`.
+   - On `start`: copy initial `state:` from the quest template, apply any CLI level override, set `run_id`, `feature`, `quest`, `quest_version`, `branch`, `status: running`, `current_step`, `hold_reason: null`, `stamp: null`, `visits: {}`.
+   - On `resume` / `next`: if the user provided a decision resolving a `HOLD`, log it in `trace.md` and clear `hold_reason`; whenever `status` transitions to `running` (including `lv1 → lv3` upgrades), clear `stamp: null`.
 2. **Walk `steps:` top-to-bottom (Idempotent Loop):**
    - **Level gate:** If the step has `min_level` and `rank(state.level) < rank(step.min_level)`, skip.
    - **Precondition:** Evaluate `when:` against current `state` and git/disk reality. If already satisfied, skip.
@@ -58,7 +58,13 @@ Execute a quest macro flow (`.quest/<name>.yaml`) as a tracked run instance in `
      - **Pass:** Update verified/approved state (Write-After-Verify), append `- [HH:MM] DONE  <step.id> #<visit> -> next`, save `state.yaml`. If mode is `next`, stop and report.
      - **Backtrack matches `back:`:** Apply `reset:`/`set:`, append `- [HH:MM] BACK  <step.id> #<visit> -> <goto> (<reason>)` and a bullet under `## TRIED`, save `state.yaml`, and restart the loop from `<goto>` (or step 1).
      - **Blocked / unmatched / needs decision (`HOLD`):** Set `status: hold`, `current_step: <step.id>`, `hold_reason: "<reason>"` in `state.yaml`, append `- [HH:MM] HOLD  <step.id> #<visit> (<reason>)` to `trace.md`, show a compact **Decision Card** (reason, evidence path, suggested next options), and **stop immediately**.
-3. **Completion:** When all steps are satisfied or skipped, set `status: done` in `state.yaml` and show the final summary.
+3. **Completion:** When all steps are satisfied or skipped, set `status: done`, compute `stamp` from `trace.md` and the template's `levels:` (first match wins), save `stamp` in `state.yaml` (keep `trace.md` `## Timeline` strictly event-only), and show the final summary with **Reward Stamp** and **Loot**:
+   - `🏆 Ironclad Clear` — `len(levels) >= 2`, `state.level == levels[-1]`, and `0 BACK`
+   - `⚡ Quick Strike` — `0 BACK` and `<= 4` executed steps
+   - `✨ Clean Sweep` — `0 BACK` (all other zero-backtrack completions)
+   - `🔁 Gritty Comeback` — `BACK >= 2`
+   - `🎯 Quest Cleared` — default fallback (e.g., `1 BACK`)
+   - **Loot** (derived strictly from observable run artifacts; omit zero/absent items): commit SHAs or PR links logged in `trace.md`, `evidence/` file count, `## TRIED` count, `## Parked` count (add a `→ /quest-retro <Q###>` hint when `BACK >= 1` or `Parked >= 1`).
 
 ## Live Tracker in Chat
 
@@ -69,4 +75,11 @@ Keep a compact status block in your response whenever you pause (`HOLD`), finish
 **Run Path:** `align → plan → build#1 → unit_test#1 ↩ build#2 → unit_test#2`
 - **Current Step:** `<step_id>`
 - **Evidence / Note:** `<short summary or link>`
+```
+
+When `<status>` is `done`, replace `Current Step` / `Evidence / Note` with:
+
+```markdown
+- **Reward Stamp:** `<stamp>` — `<1-line factual reason from trace stats>`
+- **Loot:** `<recorded commits/PR · evidence count · TRIED/Parked>`
 ```

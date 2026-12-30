@@ -21,11 +21,11 @@ Read-only view of quest run instances in `.quest/runs/`.
    - Scan `.quest/runs/*/state.yaml`.
    - If `.quest/runs/` does not exist or is empty, report that no quest runs exist yet.
    - Group runs by status in priority order: **`hold`**, **`running`**, **`done`**.
-   - Render a compact table: `ID | Feature | Quest (v) | Level | Step | Visits | Status`.
+   - Render a compact table: `ID | Feature | Quest (v) | Level | Step | Visits | Status`. For `done` runs with a non-null `stamp` in `state.yaml`, append it in `Status` as `done · <stamp>` (omit when `stamp` is absent or `null`).
 2. **Inspect mode** (specific `Q###` argument, e.g., `/quest-log Q001`):
    - Read `.quest/runs/*Q001*/state.yaml` and `trace.md`.
    - Present:
-     - Header (`Q###`, feature, quest + version, level, branch, status, `hold_reason` if held).
+     - Header (`Q###`, feature, quest + version, level, branch, status, `hold_reason` if held, and `Reward Stamp` from `state.yaml` if present).
      - One-line **Run Path** derived from `## Timeline` (e.g., `align → plan → build#1 → unit_test#1 ↩ build#2 → unit_test#2`).
      - Any interrupted `START` lines without a closing `DONE`/`BACK`/`HOLD`.
      - **`## TRIED`** entries (what failed so it is not repeated).
