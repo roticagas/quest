@@ -29,7 +29,7 @@ A lightweight, **linear-first idempotent macro-flow** plugin for long AI coding 
 | :--- | :--- |
 | **`/quest-new`** | Interactively draft or edit `.quest/<name>.yaml` via guided Q&A, validate, and render Mermaid |
 | **`/quest-verify`** | Statically validate one or all `.quest/*.yaml` files and render Mermaid diagrams |
-| **`/quest-run`** | `start`, `resume`, or `next` a `Q###` run with dirty-tree guard, `HOLD`, and live `Run Path` |
+| **`/quest-run`** | Scan & pick interactively (no args), or `start` / `resume` / `next` a `Q###` run with dirty-tree guard, `HOLD`, and live `Run Path` |
 | **`/quest-log`** | List `.quest/runs/` (`hold` / `running` / `done`) or inspect a `Q###` summary, `TRIED`, and `Parked` |
 | **`/quest-retro`** | Analyze `Q###` traces (ROI-filtered) and propose patches to `.quest/*.yaml`, `AGENTS.md`, or skills |
 

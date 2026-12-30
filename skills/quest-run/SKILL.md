@@ -3,7 +3,8 @@ name: quest-run
 description: >-
   Start, resume, or step through a Q### run instance of a .quest/<name>.yaml macro flow
   using an idempotent reconciliation loop, atomic commits, HOLD checkpoints, and trace.md
-  logging. Use only when the user invokes /quest-run or explicitly asks to run/resume a quest.
+  logging. Supports zero-arg interactive scan & picker as well as explicit start/resume/next.
+  Use only when the user invokes /quest-run or explicitly asks to run/resume a quest.
 disable-model-invocation: true
 ---
 
@@ -13,9 +14,30 @@ Execute a quest macro flow (`.quest/<name>.yaml`) as a tracked run instance in `
 
 ## Modes
 
-- `start <quest> [lv1|lv2|lv3] [feature/slug]` — Create the next sequential `Q###` run and execute.
-- `resume <Q###> [note/decision]` — Re-enter from **step 1** of the quest; satisfied steps auto-skip until the first unsatisfied step.
-- `next <Q###>` — Execute **one** unsatisfied step, update state/trace, and stop.
+- *(no arguments)* — **Interactive picker:** scan `.quest/*.yaml` and unfinished runs (`hold` / `running`) in `.quest/runs/`, then pop up an interactive choice dialog so the user can pick a run or quest with a click (no typing required).
+- `start <quest> [lv1|lv2|lv3] [feature/slug]` — Create the next sequential `Q###` run and execute. (If `<quest>` is omitted, scan `.quest/*.yaml` and show the interactive picker.)
+- `resume <Q###> [note/decision]` — Re-enter from **step 1** of the quest; satisfied steps auto-skip until the first unsatisfied step. (If `<Q###>` is omitted, scan unfinished runs and show the interactive picker.)
+- `next <Q###>` — Execute **one** unsatisfied step, update state/trace, and stop. (If `<Q###>` is omitted, scan unfinished runs and show the interactive picker.)
+
+## Interactive Picker (Zero-Arg Flow)
+
+When invoked without arguments (or missing `<quest>` / `<Q###>`):
+
+1. **Scan first (read-only):**
+   - Scan `.quest/runs/*/state.yaml` for unfinished runs, ordered `hold` first, then `running` (most recent first).
+   - Scan `.quest/*.yaml` for available quest templates (read `name`, `levels`, and default `state.level`).
+   - If neither unfinished runs nor `.quest/*.yaml` templates exist, inform the user and suggest creating one with `/quest-new` (or copying from `templates/`).
+2. **Pop up an interactive choice dialog:**
+   - Use the host's native interactive question/choice tool (e.g., `ask_question` in Antigravity, `AskUserQuestion` in Claude Code) so the user can pick by clicking without typing. Fall back to a concise numbered list in chat only if no interactive choice tool is available.
+   - **List unfinished runs first**, then available quest templates:
+     - `Resume <Q###> · <feature> (<quest> · <status> @ <current_step>)`
+     - `Start <name> (<levels or single level>)`
+   - Prefix the most likely choice with `(Recommended)` (latest `hold` run if any, otherwise the first quest template).
+   - **Single-click shortcut:** If there are no unfinished runs and only 1 quest template with multiple `levels:`, offer its levels directly in the first dialog (e.g., `Start <name> (lv2)` with `(Recommended)` on default `state.level`, plus the other levels) so the user only clicks once.
+   - **Follow-up level picker (only when needed):** If the user picked a quest template with multiple `levels:` and hasn't chosen a level yet, show one follow-up choice dialog for the level (marking default `state.level` as `(Recommended)`). If the quest has a single level (e.g., `[lv1]`), skip the level picker and start immediately.
+3. **Auto-derive `feature/slug` (no typing required):**
+   - Do **not** ask the user to type a feature name or slug. Derive it automatically from the current git branch (strip prefixes like `feat/` or `fix/` when not on `main`/`master`/`develop`) or fall back to the quest `<name>`.
+4. **Proceed immediately** into the standard **Execution Loop** (including pre-flight `verify_quest.py` and all Non-Negotiable Guardrails).
 
 ## Non-Negotiable Guardrails
 

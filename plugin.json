@@ -7,7 +7,7 @@
   "suggestedPrompts": [
     "/quest-new Create a feature-delivery quest with lv1-lv3 gates",
     "/quest-verify Validate quests/feature-delivery.yaml and render Mermaid",
-    "/quest-run Run feature-delivery at lv2",
+    "/quest-run",
     "/quest-log Show active, held, and recent quest runs",
     "/quest-retro Review recent Q### traces for flow gaps"
   ]

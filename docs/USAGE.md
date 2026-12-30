@@ -43,7 +43,11 @@ Statically check one or all `.quest/*.yaml` files and render Mermaid flowcharts 
 
 Creates a sequential run instance (`Q001`, `Q002`, ...) tracked under `.quest/runs/YYYY-MM-DD_Q###_<slug>/`:
 
-- **Start a new run:**
+- **Interactive picker (zero typing):** Run `/quest-run` with no arguments to scan unfinished runs (`hold`/`running`) and `.quest/*.yaml` templates and pick from an interactive popup dialog:
+  ```text
+  /quest-run
+  ```
+- **Start a new run (explicit):**
   ```text
   /quest-run start feature-delivery lv2 user-auth
   ```
